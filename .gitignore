@@ -1,0 +1,5 @@
+venv/
+data/
+runs/
+*.mp4
+*.pt
