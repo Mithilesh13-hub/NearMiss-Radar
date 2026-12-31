@@ -3,3 +3,5 @@ data/
 runs/
 *.mp4
 *.pt
+.venv/
+.venv/
