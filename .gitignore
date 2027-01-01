@@ -5,3 +5,5 @@ runs/
 *.pt
 .venv/
 .venv/
+events/
+events.json
