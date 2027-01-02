@@ -1,0 +1,45 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>NearMiss Radar</title>
+<script src="https://cdn.jsdelivr.net/npm/react@18/umd/react.development.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.min.js"></script>
+<body style="font-family:sans-serif;max-width:800px;margin:auto">
+<div id="root"></div>
+<script type="text/babel">
+function App() {
+  const [q, setQ] = React.useState("");
+  const [events, setEvents] = React.useState([]);
+  const player = React.useRef();
+
+  React.useEffect(() => {
+    fetch("/api/events?q=" + encodeURIComponent(q))
+      .then(r => r.json()).then(setEvents);
+  }, [q]);
+
+  function go(e) {
+    const v = player.current;
+    const jump = () => { v.currentTime = Math.max(e.start_s - 2, 0); v.play(); };
+    if (v.dataset.name === e.video && v.readyState > 0) return jump();
+    v.dataset.name = e.video;
+    v.onloadedmetadata = jump;
+    v.src = "/video/" + e.video;
+  }
+
+  return <div>
+    <h1>NearMiss Radar</h1>
+    <video ref={player} controls muted width="100%"></video>
+    <input value={q} onChange={e => setQ(e.target.value)}
+           placeholder="Try: car ahead" style={{width: "100%", padding: 8}} />
+    {events.length === 0 && <p>No incidents found.</p>}
+    {events.map(e =>
+      <div key={e.thumbnail} onClick={() => go(e)}
+           style={{display: "flex", gap: 12, marginTop: 12, cursor: "pointer"}}>
+        <img src={"/" + e.thumbnail} width="160" />
+        <div><b>{e.start_s.toFixed(1)} s</b> · {e.object} · {e.type}<br />
+             Risk {e.risk} · {e.video}</div>
+      </div>)}
+  </div>;
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
